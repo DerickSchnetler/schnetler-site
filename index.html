@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  Derick Schnetler — Personal Website
+  ============================================================
+  This is a single, self-contained web page. Everything it needs
+  (the content, the styling, and a tiny bit of behaviour) lives in
+  this one file, so it's easy to understand and easy to put online.
+
+  HOW TO EDIT IT:
+    - Text you see on the page lives between the HTML tags below.
+      Look for comments like <!-- EDIT: ... --> and change the words.
+    - Colours and layout live in the <style> section near the top.
+    - The small interactive bits live in the <script> at the bottom.
+
+  You can't break anything permanently — if an edit goes wrong,
+  just undo it (Ctrl+Z) or ask Claude to fix it.
+  ============================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- EDIT: This is the title shown in the browser tab -->
+  <title>Derick Schnetler</title>
+
+  <!-- EDIT: A one-line description search engines may show -->
+  <meta name="description" content="Derick Schnetler — personal site. Learning to build things on the web." />
+
+  <!-- A clean, modern font loaded from Google. If it ever fails to load,
+       the browser falls back to a normal system font, so the site still works. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================================
+       1. DESIGN TOKENS
+       These are the colours and sizes used everywhere. Change a
+       value here and it updates across the whole page.
+       ======================================================== */
+    :root {
+      --accent: #6c5ce7;          /* main highlight colour (purple) */
+      --accent-2: #00b894;        /* secondary highlight (green)   */
+
+      /* Light theme colours */
+      --bg: #ffffff;
+      --bg-soft: #f5f6fa;
+      --text: #1a1a2e;
+      --text-soft: #5a5a72;
+      --border: #e6e7ef;
+      --card: #ffffff;
+      --shadow: 0 10px 30px rgba(20, 20, 50, 0.08);
+    }
+
+    /* Dark theme colours — used when the page is in dark mode */
+    html[data-theme="dark"] {
+      --bg: #0f0f1a;
+      --bg-soft: #161628;
+      --text: #f2f2f7;
+      --text-soft: #a0a0c0;
+      --border: #26263d;
+      --card: #16162a;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ========================================================
+       2. BASE / RESET
+       Sensible defaults so the page looks the same everywhere.
+       ======================================================== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* A reusable centred container so content isn't too wide on big screens */
+    .container { width: 100%; max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+    section { padding: 80px 0; }
+
+    /* ========================================================
+       3. NAVIGATION BAR (sticks to the top as you scroll)
+       ======================================================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; }
+    .logo span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { color: var(--text-soft); font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* The light/dark toggle button */
+    .theme-toggle {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: grid; place-items: center;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .theme-toggle:hover { transform: translatey(-2px); }
+
+    /* ========================================================
+       4. HERO (the big intro at the top)
+       ======================================================== */
+    .hero { padding: 110px 0 90px; }
+    .hero .eyebrow {
+      display: inline-block;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+    /* The gradient text effect on the name */
+    .hero h1 .gradient {
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--text-soft);
+      max-width: 580px;
+      margin-bottom: 34px;
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 40%, transparent); }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover { background: var(--bg-soft); transform: translateY(-2px); }
+
+    /* ========================================================
+       5. SECTION HEADINGS
+       ======================================================== */
+    .section-title { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .section-intro { color: var(--text-soft); margin-bottom: 40px; max-width: 560px; }
+
+    /* ========================================================
+       6. ABOUT
+       ======================================================== */
+    .about-text p { color: var(--text-soft); font-size: 1.08rem; margin-bottom: 16px; }
+    .about-text strong { color: var(--text); }
+
+    /* ========================================================
+       7. CARDS (used for the "What I'm into" section)
+       ======================================================== */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .card .icon { font-size: 1.8rem; margin-bottom: 14px; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; font-weight: 600; }
+    .card p { color: var(--text-soft); font-size: 0.97rem; }
+
+    /* ========================================================
+       8. CONTACT
+       ======================================================== */
+    .contact-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 40px;
+      text-align: center;
+    }
+    .contact-box h2 { font-size: 1.7rem; margin-bottom: 12px; letter-spacing: -0.02em; }
+    .contact-box p { color: var(--text-soft); margin-bottom: 26px; }
+
+    /* ========================================================
+       9. FOOTER
+       ======================================================== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+    }
+
+    /* Hide nav links on small phones to keep it tidy */
+    @media (max-width: 560px) {
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+
+    /* Respect people who prefer less motion */
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===================== NAV BAR ===================== -->
+  <header>
+    <div class="container">
+      <nav>
+        <!-- EDIT: your logo / name in the corner -->
+        <a href="#" class="logo">derick<span>.</span></a>
+
+        <div class="nav-links">
+          <a href="#about">About</a>
+          <a href="#interests">Interests</a>
+          <a href="#contact">Contact</a>
+          <!-- The light/dark mode button. The emoji is swapped by the script below. -->
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="container">
+      <!-- EDIT: small label above your name -->
+      <span class="eyebrow">Welcome</span>
+
+      <!-- EDIT: your name. The part in <span class="gradient"> gets the colour effect. -->
+      <h1>Hi, I'm <span class="gradient">Derick Schnetler</span></h1>
+
+      <!-- EDIT: a sentence or two about yourself -->
+      <p>
+        I'm learning to build things on the web — one line of code at a time.
+        This site is my first project, and a place I'll keep growing as I learn.
+      </p>
+
+      <div class="btn-row">
+        <a href="#contact" class="btn btn-primary">Get in touch</a>
+        <a href="#about" class="btn btn-ghost">More about me ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section id="about">
+    <div class="container">
+      <h2 class="section-title">About me</h2>
+      <p class="section-intro">A little bit about who I am and what I'm up to.</p>
+
+      <!-- EDIT: write a few sentences about yourself here -->
+      <div class="about-text">
+        <p>
+          I'm based in <strong>New Zealand</strong> and I've recently started
+          teaching myself how software and websites are built. I like understanding
+          how things work under the hood rather than just using them.
+        </p>
+        <p>
+          When I'm not tinkering, you'll find me on my PC — gaming, exploring Linux,
+          and slowly turning curiosity into actual skills. This website is part of that
+          journey: everything here was built from scratch and lives in my own hands.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== INTERESTS / CARDS ===================== -->
+  <section id="interests" style="background: var(--bg-soft);">
+    <div class="container">
+      <h2 class="section-title">What I'm into</h2>
+      <p class="section-intro">A few things I enjoy and want to learn more about.</p>
+
+      <!-- EDIT: change the icons (emojis), titles, and text in each card.
+           Add or remove a whole <div class="card">...</div> block to add/remove cards. -->
+      <div class="cards">
+        <div class="card">
+          <div class="icon">💻</div>
+          <h3>Learning to code</h3>
+          <p>Starting with the basics of the web and working my way up. No rush — just steady progress.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🐧</div>
+          <h3>Linux & tinkering</h3>
+          <p>Running Linux as my daily driver and enjoying the control it gives me over my own machine.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🎮</div>
+          <h3>Gaming</h3>
+          <p>A long-time passion and part of why I got curious about how the tech behind it all works.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT ===================== -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-box">
+        <h2>Let's connect</h2>
+        <!-- EDIT: change the email address below (in two places!) -->
+        <p>Got something to say or just want to chat? Drop me a line.</p>
+        <a href="mailto:hello@schnetler.com" class="btn btn-primary">hello@schnetler.com</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <div class="container">
+      <!-- The year here is filled in automatically by the script below -->
+      <p>© <span id="year"></span> Derick Schnetler · Built with care, hosted on schnetler.com</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================
+       SCRIPT — the small interactive touches
+       ======================================================== -->
+  <script>
+    // ---- 1. Fill in the current year in the footer automatically ----
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ---- 2. Light / dark mode toggle ----
+    const toggle = document.getElementById('themeToggle');
+    const root = document.documentElement; // this is the <html> tag
+
+    // Start in whatever mode the visitor's device prefers
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setTheme(prefersDark ? 'dark' : 'light');
+
+    // When the button is clicked, switch to the opposite theme
+    toggle.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme');
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    // Helper that applies a theme and updates the button's emoji
+    function setTheme(mode) {
+      root.setAttribute('data-theme', mode);
+      toggle.textContent = mode === 'dark' ? '☀️' : '🌙';
+    }
+  </script>
+
+</body>
+</html>
